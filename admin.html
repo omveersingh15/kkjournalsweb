@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Admin Dashboard | KK Journals</title>
+  <link rel="icon" type="image/jpeg" href="assets/kklogo.jpg" />
+  <link rel="stylesheet" href="assets/admin.css" />
+  <style id="dynamicPrintPageStyle">@page { size: A4 landscape; margin: 0; }</style>
+</head>
+<body>
+
+  <!-- LOGIN & FORGOT PASSWORD SECTION -->
+  <div id="loginSection" class="login-wrap hidden">
+    <div class="login-card">
+      <!-- Normal Login View -->
+      <div id="loginView">
+        <h2>KK Journals Admin</h2>
+        <p>Authorized personnel only. Sign in to continue.</p>
+        <form id="loginForm">
+          <label class="field-label" for="adminUserInput">Admin Username</label>
+          <input type="text" id="adminUserInput" class="input" autocomplete="username" required style="margin-bottom: 0.85rem;" />
+          
+          <label class="field-label" for="adminPassInput">Password</label>
+          <input type="password" id="adminPassInput" class="input" autocomplete="current-password" required style="margin-bottom: 0.6rem;" />
+          
+          <div style="text-align: right; margin-bottom: 1.1rem;">
+            <button type="button" id="showForgotBtn" class="link-btn">Forgot / Reset Password?</button>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn" style="width: 100%;">Secure Login</button>
+          <p id="loginError" style="color: #dc2626; font-size: 0.85rem; margin-top: 0.75rem;"></p>
+        </form>
+      </div>
+
+      <!-- Forgot Password View -->
+      <div id="forgotView" class="hidden">
+        <h2>Reset Admin Password</h2>
+        <p>We will send a 6-digit OTP to <strong>kkjournals2014@gmail.com</strong>.</p>
+        
+        <button type="button" id="sendOtpBtn" class="btn btn-outline" style="width: 100%; margin-bottom: 1rem;">
+          Send OTP to Admin Gmail
+        </button>
+
+        <form id="resetOtpForm">
+          <label class="field-label" for="otpInput">Enter 6-Digit OTP</label>
+          <input type="text" id="otpInput" class="input" maxlength="6" placeholder="123456" required style="margin-bottom: 0.85rem;" />
+
+          <label class="field-label" for="resetNewPassInput">New Password (min 6 chars)</label>
+          <input type="password" id="resetNewPassInput" class="input" minlength="6" required style="margin-bottom: 1rem;" />
+
+          <button type="submit" id="resetPassSubmitBtn" class="btn" style="width: 100%;">Verify OTP &amp; Save Password</button>
+        </form>
+
+        <p id="forgotMsg" style="font-size: 0.85rem; margin-top: 0.75rem;"></p>
+        <div style="margin-top: 1rem; text-align: center;">
+          <button type="button" id="backToLoginBtn" class="link-btn">← Back to Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SECTION -->
+  <div id="dashboardSection" class="hidden">
+    <header class="topbar">
+      <h1>KK Journals — Admin Dashboard</h1>
+      <div class="topbar-actions">
+        <button id="openChangePassBtn" class="btn btn-outline">🔑 Change Password</button>
+        <button id="logoutBtn" class="btn btn-outline">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- NAVIGATION TABS -->
+      <div class="admin-tabs">
+        <button type="button" id="tabEnquiriesBtn" class="tab-btn active">📋 Enquiries</button>
+        <button type="button" id="tabCertsBtn" class="tab-btn">🎓 Certificates &amp; Letters</button>
+      </div>
+
+      <!-- TAB 1: ENQUIRIES PANEL -->
+      <section id="enquiriesTabPanel">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+          <button id="exportBtn" class="btn">⬇ Download Enquiries Excel (.csv)</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card"><small>Total Shown</small><div id="statTotal">0</div></div>
+          <div class="stat-card"><small>Contact Enquiries</small><div id="statContact">0</div></div>
+          <div class="stat-card"><small>Admission Enquiries</small><div id="statAdmission">0</div></div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <label>Search (Name, Phone, City, Email)</label>
+            <input type="text" id="searchInput" class="input" placeholder="Type to search..." />
+          </div>
+          <div class="control-group">
+            <label>Filter by Month</label>
+            <input type="month" id="monthFilter" class="input" />
+          </div>
+          <div class="control-group">
+            <label>Filter by Specific Day</label>
+            <input type="date" id="dayFilter" class="input" />
+          </div>
+          <div class="control-group">
+            <label>Form Type</label>
+            <select id="typeFilter" class="input">
+              <option value="">All Forms</option>
+              <option value="Contact">Contact</option>
+              <option value="Admission">Admission</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Sort By Date</label>
+            <select id="sortOrder" class="input">
+              <option value="newest">Newest First (Latest)</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <button id="resetFiltersBtn" class="btn btn-outline" style="width: 100%;">Reset Filters</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Type</th>
+                <th>Name &amp; Qualification</th>
+                <th>Contact Details</th>
+                <th>City / State</th>
+                <th>Service</th>
+                <th>Requirements</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+            <!-- TAB 2: CERTIFICATES & LETTERS PANEL -->
+      <section id="certsTabPanel" class="hidden">
+        <div class="cert-layout">
+          <!-- Left: Document Form -->
+          <div class="cert-form-card">
+            <h3 id="certFormHeading">Create New Certificate / Letter</h3>
+            <form id="certForm">
+              <input type="hidden" id="certOriginalNo" />
+
+              <div class="cert-group">
+                <label class="field-label" for="certTypeInput">Document Type (Auto Page Size)</label>
+                <select id="certTypeInput" class="input">
+                  <option value="Training Certificate">1. Training Certificate (A4 Landscape)</option>
+                  <option value="Workshop / Seminar Certificate">2. Workshop / Seminar Certificate (A4 Landscape)</option>
+                  <option value="Training Letter">3. Training Letter (A4 Vertical)</option>
+                  <option value="Experience Letter">4. Experience Letter (A4 Vertical)</option>
+                  <option value="Joining Letter cum Offer Letter">5. Joining Letter cum Offer Letter (A4 Vertical)</option>
+                </select>
+              </div>
+
+              <div class="cert-group">
+                <label class="field-label" for="certNoInput">Unique Certificate / Reference No.</label>
+                <div style="display: flex; gap: 0.4rem;">
+                  <input type="text" id="certNoInput" class="input" required placeholder="KKJ/TR/2026/001" />
+                  <button type="button" id="genCertNoBtn" class="btn btn-outline" title="Auto Generate Number">Auto</button>
+                </div>
+              </div>
+
+              <div class="cert-group">
+                <label class="field-label" for="certNameInput">Candidate / Participant Full Name</label>
+                <input type="text" id="certNameInput" class="input" required placeholder="e.g. Gopal Kumar Mahto" />
+              </div>
+
+              <div class="cert-group">
+                <label class="field-label" for="certDetailInput">Candidate Address / Father's Name / ID (Optional — for Letters)</label>
+                <input type="text" id="certDetailInput" class="input" placeholder="e.g. Ratu Road, Ranchi, Jharkhand" />
+              </div>
+
+              <div class="cert-group">
+                <label class="field-label" for="certProgInput">Programme / Designation / Topic Name</label>
+                <input type="text" id="certProgInput" class="input" required placeholder="e.g. Web Development / Academic Editor" />
+              </div>
+
+              <div class="form-grid-2 cert-group">
+                <div>
+                  <label class="field-label" for="certStartInput">Start / Joining Date</label>
+                  <input type="date" id="certStartInput" class="input" required />
+                </div>
+                <div>
+                  <label class="field-label" for="certEndInput">Completion / End Date (Optional for Offer)</label>
+                  <input type="date" id="certEndInput" class="input" />
+                </div>
+              </div>
+
+              <div class="form-grid-2 cert-group">
+                <div>
+                  <label class="field-label" for="certDurationInput">Duration (Auto from Dates)</label>
+                  <input type="text" id="certDurationInput" class="input" placeholder="e.g. 2 Months" />
+                </div>
+                <div>
+                  <label class="field-label" for="certIssueInput">Date of Issue</label>
+                  <input type="date" id="certIssueInput" class="input" required />
+                </div>
+              </div>
+
+              <div class="form-grid-2 cert-group">
+                <div>
+                  <label class="field-label" for="certLocationInput">Location / Mode (Optional)</label>
+                  <input type="text" id="certLocationInput" class="input" placeholder="e.g. Ranchi / Delhi / Online" />
+                </div>
+                <div>
+                  <label class="field-label" for="certStipendInput">Stipend / Salary (Optional — for Offer)</label>
+                  <input type="text" id="certStipendInput" class="input" placeholder="e.g. ₹15,000/month or Unpaid" />
+                </div>
+              </div>
+
+              <div class="form-grid-2 cert-group">
+                <div>
+                  <label class="field-label" for="certSignInput">Signatory Name</label>
+                  <input type="text" id="certSignInput" class="input" placeholder="Authorized Signatory" />
+                </div>
+                <div>
+                  <label class="field-label" for="certSignRoleInput">Signatory Designation</label>
+                  <input type="text" id="certSignRoleInput" class="input" placeholder="Director, KK Journals" />
+                </div>
+              </div>
+
+              <div class="cert-group">
+                <label class="field-label" for="certCustomBodyInput">Custom Body Text (Optional — auto-fills if blank)</label>
+                <textarea id="certCustomBodyInput" class="input" rows="3" placeholder="Leave blank for standard wording, or type custom paragraph here..."></textarea>
+              </div>
+
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;">
+                <button type="submit" id="saveCertBtn" class="btn" style="flex: 1;">💾 Save Document</button>
+                <button type="button" id="printCertBtn" class="btn btn-outline">🖨 Print / Save PDF</button>
+                <button type="button" id="resetCertFormBtn" class="btn btn-outline">New / Reset</button>
+              </div>
+              <p id="certFormMsg" style="font-size: 0.85rem; margin-top: 0.65rem;"></p>
+            </form>
+          </div>
+
+          <!-- Right: Live Printable Preview (Auto Landscape / Vertical) -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <strong id="previewModeBadge" style="font-size: 0.9rem; color: var(--primary);">Live Preview — A4 Landscape Certificate</strong>
+            </div>
+            <div class="cert-preview-wrap">
+              <div id="printableCertificate" class="doc-sheet is-landscape">
+                <!-- Background Company Logo Watermark -->
+                <img src="assets/kklogo.jpg" alt="" class="doc-watermark" />
+
+                <div class="doc-frame-outer">
+                  <div class="doc-frame-inner">
+                    <!-- Dynamic Header (Certificate vs Letterhead) -->
+                    <div id="prevDocHeader" class="doc-header"></div>
+
+                    <!-- Dynamic Title & Body -->
+                    <div>
+                      <div id="prevCertTitle" class="doc-title">CERTIFICATE OF TRAINING</div>
+                      <div id="prevCertBody" class="doc-body"></div>
+                    </div>
+
+                    <!-- Footer with Meta + Offline SVG QR + Signatory -->
+                    <div class="doc-footer">
+                      <div class="doc-meta">
+                        <div><strong>Document No.:</strong> <span id="prevCertNo">KKJ/TR/2026/001</span></div>
+                        <div><strong>Date of Issue:</strong> <span id="prevIssueDate">—</span></div>
+                        <div style="font-size: 9.5px; color: #555;">Verify online: https://kkjournals.com</div>
+                      </div>
+
+                      <div class="doc-qr-box">
+                        <div id="prevQrBox" class="doc-qr-holder"></div>
+                        <small>Scan to Verify</small>
+                      </div>
+
+                      <div class="doc-sign">
+                        <div style="height: 32px;"></div>
+                        <div id="prevSignatory" class="doc-sign-line">Authorized Signatory</div>
+                        <div id="prevSignRole" style="font-size: 10px; color: #555;">KK Journals</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issued Documents History Table -->
+        <div class="controls" style="margin-bottom: 0.75rem;">
+          <div class="control-group">
+            <label>Search Issued Documents (No., Candidate Name, Role)</label>
+            <input type="text" id="certSearchInput" class="input" placeholder="e.g. KKJ/TR/2026/001 or Gopal..." />
+          </div>
+
+          <div class="control-group">
+            <label>Filter by Document Type</label>
+            <select id="certTypeFilter" class="input">
+              <option value="">All Documents</option>
+              <option value="Training Certificate">Training Certificate</option>
+              <option value="Workshop / Seminar Certificate">Workshop / Seminar Certificate</option>
+              <option value="Training Letter">Training Letter</option>
+              <option value="Experience Letter">Experience Letter</option>
+              <option value="Joining Letter cum Offer Letter">Joining Letter cum Offer Letter</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <button type="button" id="exportCertsBtn" class="btn" style="width: 100%;">⬇ Download Excel (.csv)</button>
+          </div>
+        </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Document No.</th>
+                <th>Document Type</th>
+                <th>Candidate Name</th>
+                <th>Programme / Designation</th>
+                <th>Duration</th>
+                <th>Issue Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="certTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+  <div id="changePassModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin: 0 0 1rem; color: var(--primary);">Change Admin Password</h3>
+      <form id="changePassForm">
+        <label class="field-label" for="oldPassInput">Current Password</label>
+        <input type="password" id="oldPassInput" class="input" required style="margin-bottom: 0.85rem;" />
+
+        <label class="field-label" for="newPassInput">New Password (min 6 chars)</label>
+        <input type="password" id="newPassInput" class="input" minlength="6" required style="margin-bottom: 1rem;" />
+
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn" style="flex: 1;">Update Password</button>
+          <button type="button" id="closeChangePassBtn" class="btn btn-outline">Cancel</button>
+        </div>
+        <p id="changePassMsg" style="font-size: 0.85rem; margin-top: 0.75rem;"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

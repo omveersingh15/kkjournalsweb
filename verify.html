@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verify Certificate &amp; Letter | KK Journals</title>
+  <link rel="icon" type="image/jpeg" href="assets/kklogo.jpg" />
+  <link rel="stylesheet" href="assets/verify.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <img src="assets/kklogo.jpg" alt="KK Journals Logo" />
+      <div>
+        <strong>KK JOURNALS</strong>
+        <small>Research • Training • Publication</small>
+      </div>
+    </a>
+    <a href="index.html" class="nav-link">← Back to Home</a>
+  </header>
+
+  <main class="main-wrap">
+    <div class="verify-card">
+      <h1>Certificate &amp; Letter Verification</h1>
+      <p>Enter the unique Certificate or Reference Number printed on your KK Journals document (e.g., <strong>KKJ/TR/2026/001</strong>) to verify its authenticity.</p>
+
+      <form id="verifyForm" class="search-row">
+        <input type="text" id="certNoInput" class="input" placeholder="Enter Document No. (e.g. KKJ/TR/2026/001)" required />
+        <button type="submit" id="verifyBtn" class="btn">Verify Now</button>
+      </form>
+
+      <div id="resultBox" class="result-box"></div>
+    </div>
+  </main>
+
+  <footer>
+    &copy; <span id="yr"></span> KK Journals — All Rights Reserved. | Official Document Verification Portal
+  </footer>
+
+  <script src="assets/verify.js"></script>
+</body>
+</html>
